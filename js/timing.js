@@ -1511,6 +1511,16 @@ function animateCars(ts) {   // each car: a dot on the racing line, with its tag
 
 // ---------- the screen ----------
 
+const onboardVideoMarkup = `<details class="onboard-video">
+  <summary>Live onboard video</summary>
+  <div class="onboard-video-body">
+    <p>Choose a session and driver in F1 TV. Live onboards require Pro or Premium where available.</p>
+    <a class="btn small" href="https://f1tv.formula1.com/" target="_blank" rel="noopener noreferrer">Open F1 TV</a>
+    <p>In Australia, Foxtel Sports offers F1 TV on internet-connected iQ4 and iQ5 boxes.</p>
+    <a class="btn small" href="https://www.foxtel.com.au/apps.html" target="_blank" rel="noopener noreferrer">Foxtel details</a>
+  </div>
+</details>`;
+
 const tvSyncMarkup = `<details class="tv-sync" id="tvSync">
   <summary><b>TV sync</b><span id="tvSyncValue">Off</span></summary>
   <div class="tv-sync-body">
@@ -1601,7 +1611,7 @@ function markup(replay) {
       ${panel("p-follow", "timing track", `<span>Following</span><button class="x" id="fClose" type="button" aria-label="Stop following">✕</button>`, `<div class="fhead" id="fHead"></div><div class="fstats" id="fStats"></div>${replay ? A.followExtra() : ""}`, "hidden")}
       ${panel("p-map", "track", `<span>Track map</span><span class="hd-tools"><span class="legend2"><span><i style="background:#ff3b5c"></i>S1</span><span><i style="background:#3b9eff"></i>S2</span><span><i style="background:#ffd60a"></i>S3</span></span>
           <span class="seg" id="mapView" role="group" aria-label="Map view"><button type="button" data-v="3d">3D</button><button type="button" data-v="top">Top</button><button type="button" data-v="classic">Classic</button><button type="button" data-v="heli">Heli</button><button type="button" data-v="road">Road</button><button type="button" data-v="driver">Driver</button></span></span>`,
-        `<div class="mapwrap" id="mapwrap"><svg id="map" viewBox="0 0 400 300" role="img" aria-label="Circuit map with each car's position"></svg>
+        `${replay ? "" : onboardVideoMarkup}<div class="mapwrap" id="mapwrap"><svg id="map" viewBox="0 0 400 300" role="img" aria-label="Circuit map with each car's position"></svg>
           <div class="gmap" id="gmap" role="img" aria-label="The circuit on a map of its surroundings, with each car's position"></div>
           <div class="legend" id="mapLegend" hidden><span><i style="background:#facc15"></i>Yellow flag (flashing)</span></div></div>`)}
       ${panel("p-bests", "track", `<span id="sectorHeading">Fastest sectors</span>
@@ -1648,7 +1658,8 @@ function fillColumns() {
 const pressView = () => {
   for (const b of $("mapView").children) {
     b.setAttribute("aria-pressed", String(b.dataset.v === viewNow()));
-    b.disabled = RIDES.has(b.dataset.v) && !canRide; b.title = b.disabled ? "Needs cars on track: a live session or a replay" : "";
+    b.disabled = RIDES.has(b.dataset.v) && !canRide;
+    b.title = b.disabled ? "Needs cars on track: a live session or a replay" : b.dataset.v === "driver" ? "Simulated driver’s-seat view" : "";
   }
 };
 function setSub(k) {

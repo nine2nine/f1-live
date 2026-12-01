@@ -169,6 +169,12 @@ small.u { color: var(--dim); font-size: 10px; }
 [data-theme="cyberpunk"] .lap-history td, [data-theme="cyberpunk"] .lap-difference td { font-family: var(--telemetry-font); }
 
 /* track map */
+.onboard-video { border-bottom: 1px solid var(--line); }
+.onboard-video summary { padding: 11px 14px; min-height: 44px; cursor: pointer; font-weight: 800; }
+.onboard-video-body { display: grid; justify-items: start; gap: 5px; padding: 0 14px 12px; }
+.onboard-video-body p { margin: 0; color: var(--dim); }
+.onboard-video-body .btn { min-height: 44px; }
+.onboard-video-body p:not(:first-child) { margin-top: 4px; }
 .mapwrap { position: relative; background: var(--map); perspective: 1000px; overflow: hidden; }
 #map { display: block; width: 100%; height: auto; max-height: 72vh; }
 
