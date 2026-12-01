@@ -14,6 +14,10 @@ export default {
   tab: "settings",
   async mount(el, params, app) {
     el.innerHTML = `<div class="settings">
+      <section class="card"><h2 class="card-h">Spoilers</h2><div class="card-b">
+        <p class="note-line small">${app.spoilerFree ? "Spoiler-free mode is on. The full site includes results, standings and news." : "Go straight to replays and start each session paused, with results and standings hidden."}</p>
+        <button type="button" class="btn" id="spoilerMode">${app.spoilerFree ? "Show full site" : "Watch spoiler-free"}</button>
+      </div></section>
       <section class="card"><h2 class="card-h">Appearance</h2><div class="card-b">
         <div class="tiles" id="themes" role="group" aria-label="Appearance">${THEMES.map(([k, l, svg]) => `<button type="button" data-t="${k}">${svg}${l}</button>`).join("")}</div></div></section>
       <section class="card"><h2 class="card-h">Times</h2><div class="card-b">
@@ -37,6 +41,7 @@ export default {
     const $ = id => el.querySelector("#" + id);
     const press = (box, attr, v) => { for (const b of box.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset[attr] === v)); };
 
+    $("spoilerMode").addEventListener("click", () => app.setSpoilerFree(!app.spoilerFree));
     press($("themes"), "t", store.get("f1.theme", "dark"));
     $("themes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; main.setTheme(b.dataset.t); press($("themes"), "t", b.dataset.t); });
     press($("clock"), "c", store.get("f1.clock", "24"));

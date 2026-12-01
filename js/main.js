@@ -24,10 +24,19 @@ const ROUTES = [
 // bottom tabs on a phone; the side menu on a computer has these plus the rest
 const TABS = [["home", "#/", "Home"], ["live", "#/live", "Live"], ["calendar", "#/calendar", "Calendar"], ["standings", "#/standings", "Standings"], ["battle", "#/battle", "Lap battle"]];
 const MORE = [["news", "#/news", "News"], ["settings", "#/settings", "Settings"]];
+const REPLAY_TABS = [["replay", "#/replay", "Replay"], MORE[1]];
+const savedMode = store.get("f1.viewingMode");
+let viewingMode = savedMode === "full" || savedMode === "spoiler-free" ? savedMode : "choose";
 
 const link = ([id, href, label]) => `<a href="${href}" data-tab="${id}">${ICONS[id]}<span>${label}</span></a>`;
-$("#tabbar").innerHTML = TABS.map(([id, href, label]) => link([id, href, id === "battle" ? "Battle" : label])).join("");   // short label for the phone's tab
-$("#railLinks").innerHTML = TABS.map(link).join("") + `<hr>` + MORE.map(link).join("");
+function renderNavigation() {
+  document.documentElement.dataset.viewing = viewingMode;
+  const tabs = viewingMode === "full" ? TABS : REPLAY_TABS;
+  $("#tabbar").innerHTML = tabs.map(([id, href, label]) => link([id, href, id === "battle" ? "Battle" : label])).join("");
+  $("#railLinks").innerHTML = tabs.map(link).join("") + (viewingMode === "full" ? "<hr>" + MORE.map(link).join("") : "");
+  $(".rail .brand").href = viewingMode === "full" ? "#/" : "#/replay";
+}
+renderNavigation();
 $("#back").innerHTML = ICONS.back;
 // setBack("back"): the arrow goes back to wherever you came from (the home page if you opened the link directly)
 let cameFrom = false;
@@ -35,6 +44,8 @@ $("#back").addEventListener("click", e => { if ($("#back").dataset.history && ca
 
 // what a page can change in the frame around it
 const app = {
+  get spoilerFree() { return viewingMode === "spoiler-free"; },
+  setSpoilerFree(on) { setViewingMode(on ? "spoiler-free" : "full", on ? "#/replay" : "#/"); },
   setTitle(text) { $("#title").textContent = text; document.title = text && text !== "F1 Live" ? `${text} · F1 Live` : "F1 Live"; },
   setBack(href) {
     $("#back").hidden = !href;
@@ -45,6 +56,35 @@ const app = {
   go(hash) { location.hash = hash; },
   toast
 };
+
+function setViewingMode(next, hash = location.hash) {
+  viewingMode = next;
+  store.set("f1.viewingMode", next);
+  if (hash !== location.hash) history.replaceState(null, "", location.pathname + location.search + hash);
+  if (next === "spoiler-free") $("#toasts").replaceChildren();
+  renderNavigation();
+  route();
+}
+
+function renderViewingChoice(view) {
+  app.setTitle("F1 Live");
+  view.innerHTML = `<section class="hero viewing-choice" aria-labelledby="viewing-title">
+    <h2 id="viewing-title" tabindex="-1">How are you watching?</h2>
+    <p class="sub">Choose before seeing any race results.</p>
+    <div class="viewing-options">
+      <div><button class="btn primary" type="button" data-mode="spoiler-free">${ICONS.replay}Watch spoiler-free</button>
+        <p>Pick a replay and start it when you’re ready.</p></div>
+      <div><button class="btn" type="button" data-mode="full">Continue to full site</button>
+        <p>Includes results, standings and news.</p></div>
+    </div>
+  </section>`;
+  for (const button of $$("[data-mode]", view)) button.addEventListener("click", () => {
+    const next = button.dataset.mode;
+    const replayLink = /^#\/replay(?:\/\d+(?:\/flow)?)?$/.test(location.hash);
+    setViewingMode(next, next === "spoiler-free" && !replayLink ? "#/replay" : location.hash);
+  });
+  $("#viewing-title", view).focus({ preventScroll: true });
+}
 
 // a page's own stylesheet (index.html: <link data-pages="…">), switched on once it has arrived; a file that fails to load
 // doesn't stop the page. Home and Settings need none: app.css has everything they use.
@@ -65,6 +105,10 @@ async function route() {
   const path = location.hash.replace(/^#/, "") || "/";
   let name = "home", params = [];
   for (const [re, n] of ROUTES) { const m = re.exec(path); if (m) { name = n; params = m.slice(1); break; } }
+  if (viewingMode === "spoiler-free" && name !== "replay" && name !== "settings") {
+    history.replaceState(null, "", location.pathname + keep + "#/replay");
+    name = "replay"; params = [];
+  }
   const mine = ++token;
   if (current && current.cleanup) try { current.cleanup(); } catch (e) { console.error(e); }
   current = null;
@@ -72,6 +116,7 @@ async function route() {
   view.className = "view view-" + name;
   $("#view").replaceChildren(view);
   app.setBack(null); app.setTools(""); window.scrollTo(0, 0);
+  if (viewingMode === "choose") { renderViewingChoice(view); return; }
   let mod;
   try { mod = (await Promise.all([import(`./views/${name}.js`), pageStyles(name)]))[0].default; }
   catch (e) {
@@ -89,9 +134,12 @@ async function route() {
     const on = a.dataset.tab === tab;
     a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
-  try { current = { cleanup: await mod.mount(view, params, app) }; }
+  try {
+    const cleanup = await mod.mount(view, params, app);
+    if (mine === token) current = { cleanup };
+    else if (cleanup) cleanup();
+  }
   catch (e) { console.error(e); if (mine === token) view.innerHTML = `<div class="card"><p class="note-line">Something went wrong loading this page. Try again in a minute.</p></div>`; }
-  if (mine !== token && current && current.cleanup) { current.cleanup(); current = null; }
 }
 function reloadOnce() {
   try {

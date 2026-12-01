@@ -76,6 +76,16 @@ main { flex: 1; outline: none; }
 .view { display: grid; gap: 16px; padding: 18px 20px 28px; max-width: 1440px; width: 100%; margin: 0 auto; align-content: start; }
 .busy { position: sticky; top: 58px; z-index: 29; background: var(--amber); color: #000; font-weight: 800; font-size: 12px; text-align: center; padding: 5px 12px; }
 .tabbar { display: none; }
+[data-viewing="choose"] .app { grid-template-columns: minmax(0, 1fr); }
+[data-viewing="choose"] .rail, [data-viewing="choose"] .tabbar { display: none; }
+[data-viewing="choose"] .page { padding-bottom: 0; }
+.viewing-choice { width: min(100%, 590px); margin: clamp(18px, 8vh, 84px) auto 0; }
+.viewing-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.viewing-options .btn { width: 100%; min-height: 44px; }
+.viewing-options p { color: var(--dim); margin: 6px 0 0; }
+@media (max-width: 480px) {
+  .viewing-options { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 899px) {
   .app { grid-template-columns: minmax(0, 1fr); }
@@ -96,6 +106,7 @@ main { flex: 1; outline: none; }
   .tabbar a { display: grid; justify-items: center; align-content: center; gap: 3px; color: var(--dim); font-size: 10.5px; font-weight: 800; letter-spacing: .2px; }
   .tabbar a svg { width: 23px; height: 23px; fill: currentColor; }
   .tabbar a.on { color: var(--text); } .tabbar a.on svg { fill: var(--red); }
+  [data-viewing="spoiler-free"] .tabbar { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ---------- building blocks ---------- */

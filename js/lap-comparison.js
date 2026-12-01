@@ -1,12 +1,12 @@
 import { esc, lapText } from "./util.js";
 
-export const lapComparisonMarkup = replay => `
+export const lapComparisonMarkup = (replay, showAllLaps = true) => `
   <div class="lap-controls">
     <div class="lap-pick"><label for="lap-driver">Driver</label><select id="lap-driver" class="pick" data-pick="driver"></select></div>
     <div class="lap-pick"><label for="lap-opponent">Compare with</label><select id="lap-opponent" class="pick" data-pick="opponent"></select></div>
     <div class="lap-pick"><label for="lap-number">Driver lap</label><select id="lap-number" class="pick" data-pick="lap"></select></div>
     <div class="lap-pick" data-comparison><label for="lap-other">Comparison lap</label><select id="lap-other" class="pick" data-pick="otherLap"></select></div>
-    ${replay ? `<label class="switch lap-all"><input type="checkbox" data-pick="all"> Show all replay laps</label>` : ""}
+    ${replay && showAllLaps ? `<label class="switch lap-all"><input type="checkbox" data-pick="all"> Show all replay laps</label>` : ""}
   </div>
   <div class="lap-difference" data-results hidden></div>
   <div class="lap-history scroll" data-history></div>

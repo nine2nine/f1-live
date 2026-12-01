@@ -163,7 +163,7 @@ function setLive(state) {
 
 // ---------- replay: any past session, rebuilt from OpenF1 ----------
 export const R = { t: 0, start: 0, end: 0, playing: false, speed: 1, data: null, last: 0, dirty: false };
-let replayToken = 0, raceFlow = null, flowModel = null, quickFlow = false;
+let replayToken = 0, raceFlow = null, flowModel = null, quickFlow = false, safeReplay = false;
 async function startReplay(key, openFlow) {
   const token = ++replayToken;
   mode = "replay"; R.playing = false; R.data = null; S = {}; radioSeen = null; rcSeen = null; towerHead = ""; dirty = true; resetCars();
@@ -175,7 +175,7 @@ async function startReplay(key, openFlow) {
     if (!sess) throw new Error("no such session");
     if (Date.parse(sess.date_end) > Date.now()) { $("event").textContent = "This session hasn't finished yet"; $("sub").textContent = "Replays are ready once a session is over. Watch it on the Live tab."; setLive("waiting"); return; }
     const names = ["drivers", "laps", "position", "stints", "pit", "race_control", "team_radio", "weather", "session_result"];
-    if (sess.session_type === "Race") names.push("championship_drivers", "championship_teams");
+    if (sess.session_type === "Race" && !safeReplay) names.push("championship_drivers", "championship_teams");
     // all asked for at once (OpenF1's queue spaces them); over an hour after the end, the data is final: kept for good
     const forever = Date.parse(sess.date_end) < Date.now() - 3600000, got = {};
     $("sub").textContent = "0%";
@@ -205,7 +205,7 @@ async function startReplay(key, openFlow) {
       $("flowSwitch").hidden = false;
       if (openFlow) setSub("flow");
     }
-    setLive("replay"); R.playing = true; syncReplayBar();
+    setLive("replay"); R.playing = !safeReplay; syncReplayBar();
     A.start(R.data);
     if (APP) APP.setTitle(`${SHORT[sess.session_name] || sess.session_name} · ${(R.data.meet.meeting_name || sess.country_name || "").replace("Grand Prix", "GP")}`);
   } catch (e) {
@@ -234,7 +234,7 @@ function prepare(sess, meet, g) {
   const sched = t(sess.date_start), form = sess.session_type === "Race" && isFinite(firstLap) && firstLap - sched > 60000 && firstLap - sched < 20 * 60000 ? { from: sched, to: firstLap } : null;
   const start = form ? form.from - 30000 : isFinite(firstLap) ? firstLap - 60000 : sched;
   return {
-    sess, meet, byDriver, start, form, end: Math.max(lastEnd + 60000, start + 60000),
+    sess, meet, byDriver, start, form, firstLap, end: Math.max(lastEnd + 60000, start + 60000),
     // no real lap time from anyone (OpenF1 recorded almost nothing of Las Vegas 2026 FP1, one 31-minute "lap"): the tower says so
     noTimes: !g.laps.some(l => l.lap_duration > 0 && l.lap_duration < 600),
     totalLaps: Math.max(0, ...g.laps.map(l => l.lap_number || 0)),
@@ -285,14 +285,20 @@ function buildReplay() {   // the session as it stood at R.t, in the live feed's
     for (const l of done[n]) { l.sec.forEach((v, i) => { if (v) bestSec[i] = Math.min(bestSec[i], v); }); if (l.st) bestST = Math.max(bestST, l.st); }
   }
   const everyone = [...new Set(D.drivers.map(d => String(d.driver_number)).concat(Object.keys(D.byDriver)))];
+  const grid = {};
+  const through = Number.isFinite(D.firstLap) ? Math.max(at, D.firstLap - 1) : at;
+  for (const p of D.positions) {
+    if (safeReplay && p.at > through) break;
+    if (!(p.n in grid)) grid[p.n] = p.p;
+  }
   let order, quali = null, classified = 0;
   if (race) {   // the running order; before the start, the grid
     const pos = {};
     for (const p of D.positions) { if (p.at > at) break; pos[p.n] = p.p; }
-    for (const p of D.positions) if (!(p.n in pos)) pos[p.n] = p.p;
+    for (const [n, p] of Object.entries(grid)) if (!(n in pos)) pos[n] = p;
     order = everyone.sort((a, b) => (pos[a] || 99) - (pos[b] || 99));
     // once the winner has taken the flag: the official classification (OpenF1's laps can include an extra trip to the pits)
-    const win = Object.values(D.result).find(r => r.position === 1), wl = win && (D.byDriver[String(win.driver_number)] || []).find(x => x.n === win.number_of_laps);
+    const win = !safeReplay && Object.values(D.result).find(r => r.position === 1), wl = win && (D.byDriver[String(win.driver_number)] || []).find(x => x.n === win.number_of_laps);
     classified = wl && at >= wl.end ? wl.end : 0;   // when the winner took the flag
     if (classified) order = everyone.sort((a, b) => ((D.result[a] || {}).position || 99) - ((D.result[b] || {}).position || 99) || a - b);
   } else if (D.parts.length) {   // qualifying: ranked within the part running now; those knocked out sit below, by their own part's time
@@ -300,7 +306,6 @@ function buildReplay() {   // the session as it stood at R.t, in the live feed's
     const timed = n => isFinite(quali.best[n]) ? 0 : 1;
     order = everyone.sort((a, b) => quali.out[a] - quali.out[b] || timed(a) - timed(b) || (timed(a) ? (quali.prev[a] ?? 99) - (quali.prev[b] ?? 99) : quali.best[a] - quali.best[b]) || a - b);
   } else order = everyone.sort((a, b) => fastest(done[a] || []) - fastest(done[b] || []) || a - b);
-  const grid = {}; for (const p of D.positions) if (!(p.n in grid)) grid[p.n] = p.p;
   const lapEnd = (n, k) => { const l = (D.byDriver[n] || []).find(x => x.n === k); return l && l.end <= at ? l.end : null; };
   const rankT = n => quali ? quali.best[n] : fastest(done[n] || []);
   const leader = order[0], leadDone = (done[leader] || []).length, lead = rankT(leader);
@@ -308,7 +313,7 @@ function buildReplay() {   // the session as it stood at R.t, in the live feed's
   order.forEach((n, i) => {
     const laps = D.byDriver[n] || [], fin = done[n] || [], cur = laps.find(l => l.start <= at && at < l.end);
     const last = fin[fin.length - 1], pb = quali ? quali.best[n] : fastest(fin), res = D.result[n] || {};
-    const retired = (res.dnf || res.dns) && (!laps.length || at > laps[laps.length - 1].end + 30000);
+    const retired = (res.dnf || res.dns) && (laps.length ? at > laps.at(-1).end + 30000 : !safeReplay);
     const pit = D.pits.find(p => p.n === n && p.in <= at && at <= p.out);
     const sectors = [0, 1, 2].map(k => {   // this lap's finished sectors; the running one's mini-sectors filling in
       const L = cur || last; if (!L) return { Value: "", Segments: [] };
@@ -368,10 +373,10 @@ function buildReplay() {   // the session as it stood at R.t, in the live feed's
   S.TimingStats = { Lines: stats };
   if (race) {   // positions lap by lap, up to now
     const series = {};
-    D.lapPos.forEach((row, k) => { for (const [n, x] of Object.entries(row)) { if (k && x.at > at) continue; (series[n] = series[n] || { LapPosition: [] }).LapPosition[k] = String(k ? x.p : x); } });
+    D.lapPos.forEach((row, k) => { for (const [n, x] of Object.entries(k ? row : grid)) { if (k && x.at > at) continue; (series[n] = series[n] || { LapPosition: [] }).LapPosition[k] = String(k ? x.p : x); } });
     S.LapSeries = series;
   } else S.LapSeries = undefined;
-  S.LapCount = race ? { CurrentLap: Math.min(D.totalLaps, leadDone + 1), TotalLaps: D.totalLaps } : undefined;
+  S.LapCount = race ? { CurrentLap: Math.min(D.totalLaps, leadDone + 1), TotalLaps: safeReplay ? null : D.totalLaps } : undefined;
   const rcSoFar = D.rc.slice(0, upTo(D.rc, at) + 1);
   S.RaceControlMessages = { Messages: rcSoFar.map(({ at, m }) => ({ Utc: at, Lap: m.lap_number, Category: m.category, Flag: m.flag, Scope: m.scope, Sector: m.sector, Message: m.message })) };
   S.TrackStatus = { Status: flagState(S.RaceControlMessages.Messages).status };
@@ -441,12 +446,14 @@ function clock(ms) { const el = Math.max(0, ms / 1000), h = Math.floor(el / 3600
   return `${h ? h + ":" : ""}${String(m).padStart(h ? 2 : 1, "0")}:${String(s).padStart(2, "0")}`; }
 function syncReplayBar() {
   $("rPlay").innerHTML = R.playing ? ICONS.pause : ICONS.play;
+  $("rPlay").setAttribute("aria-label", R.playing ? "Pause replay" : "Play replay");
   const part = (R.t - R.start) / (R.end - R.start || 1);
   if (!seeking) $("rSeek").value = String(Math.round(1000 * part));
   $("rDone").style.width = (100 * part).toFixed(2) + "%";
   const race = R.data && R.data.sess.session_type === "Race";
-  $("rTime").textContent = `${clock(R.t - R.start)} / ${clock(R.end - R.start)}`;
-  $("rLap").innerHTML = `${race ? "Lap " + Math.max(1, lapAt(R.t)) + "/" + R.data.totalLaps : ""}<span class="tod">${race ? " · " : ""}${timeOf(R.t)}</span>`;
+  $("rTime").textContent = clock(R.t - R.start) + (safeReplay ? "" : " / " + clock(R.end - R.start));
+  const lap = race ? "Lap " + Math.max(1, lapAt(R.t)) + (safeReplay ? "" : "/" + R.data.totalLaps) : "";
+  $("rLap").innerHTML = `${lap}<span class="tod">${lap ? " · " : ""}${timeOf(R.t)}</span>`;
 }
 let seeking = false;
 function drawMarks() {   // the replay timeline: yellow flag, safety car, VSC and red flag periods, and every 10th lap
@@ -460,6 +467,8 @@ function drawMarks() {   // the replay timeline: yellow flag, safety car, VSC an
     if (kind && !open) open = { kind, from: m.at };
   });
   if (open) bands.push({ ...open, to: R.end });
+  $("rTitle").textContent = `${(D.meet.meeting_name || D.sess.country_name || "").replace("Grand Prix", "GP")} · ${D.sess.session_name}`;
+  if (safeReplay) return bands;   // Race flow still uses the bands as each lap is reached.
   const names = { yellow: "Yellow flag", sc: "Safety car", vsc: "VSC", red: "Red flag" };
   $("rBands").innerHTML = bands.map(b => `<i class="band ${b.kind}" style="left:${x(b.from).toFixed(2)}%;width:max(3px,${(x(b.to) - x(b.from)).toFixed(2)}%)" title="${names[b.kind]}"></i>`).join("");
   // a key to the colours, for what this session had (readable on a phone, where the rail is narrow)
@@ -469,7 +478,6 @@ function drawMarks() {   // the replay timeline: yellow flag, safety car, VSC an
   const lead = Object.values(D.byDriver).sort((a, b) => b.length - a.length)[0] || [];
   const every = D.totalLaps > 40 ? 10 : 5;
   $("rLaps").innerHTML = D.sess.session_type === "Race" ? lead.filter(l => l.n % every === 0).map(l => `<span class="lapmark" style="left:${x(l.start).toFixed(2)}%">L${l.n}</span>`).join("") : "";
-  $("rTitle").textContent = `${(D.meet.meeting_name || D.sess.country_name || "").replace("Grand Prix", "GP")} · ${D.sess.session_name}`;
   // what happened when: stretches on the rail (formation lap, Q1-Q3) and labelled markers above it
   const segs = [], evs = [], said = re => D.rc.filter(r => re.test(r.m.message)).map(r => r.at);
   const starts = said(/^SESSION STARTED/), flags = said(/CHEQUERED FLAG/);
@@ -542,7 +550,8 @@ function renderHeader() {
   if (mode === "live" && ws?.readyState === 1 && S.SessionInfo)
     setLive(["Finished", "Finalised", "Ends"].includes(status) ? "ended" : status === "Inactive" ? "waiting" : tvSync.delay ? "delayed" : "live");
   const lap = S.LapCount;
-  show("lapBox", lap && lap.TotalLaps); if (lap && lap.TotalLaps) $("lap").textContent = `${lap.CurrentLap}/${lap.TotalLaps}`;
+  show("lapBox", lap && (safeReplay || lap.TotalLaps));
+  if (lap) $("lap").textContent = lap.CurrentLap + (safeReplay ? "" : "/" + lap.TotalLaps);
   const ts = S.TrackStatus || {}, chip = $("track");
   const kinds = { "1": ["Track clear", ""], "2": ["Yellow flag", "yellow"], "4": ["Safety car", "sc"], "5": ["Red flag", "red"], "6": ["VSC", "sc"], "7": ["VSC ending", "sc"] };
   const [label, cls] = kinds[ts.Status] || [ts.Message || "–", "off"];
@@ -557,6 +566,7 @@ function renderHeader() {
   if (w) { $("air").textContent = `${(+w.AirTemp).toFixed(1)}°`; $("trackT").textContent = `${(+w.TrackTemp).toFixed(1)}°`; $("wind").textContent = `${(+w.WindSpeed * 3.6).toFixed(0)} km/h`; }
 }
 function renderClock() {   // time left; in qualifying, a countdown to the end of Q1, Q2, Q3 (and to the next part's start)
+  if (safeReplay) return;
   const quali = (S.SessionInfo || {}).Type === "Qualifying";
   let label = "Time left", left = null, running = false;
   if (mode === "replay") {
@@ -1009,7 +1019,7 @@ function renderPits() {
   };
   // F1's free feed has only the pit lane time (~20 s). The time stood still is estimated: lane time minus the drive through the lane,
   // taken as the race's quickest lane time less a quick 2.2 s stop (checked on three 2026 races: usually within 0.2-0.3 s)
-  const lanes = (mode === "replay" ? R.data.pits.map(p => p.lane) : stops.map(s => s.dur)).filter(x => x > 0);
+  const lanes = (mode === "replay" && !safeReplay ? R.data.pits.map(p => p.lane) : stops.map(s => s.dur)).filter(x => x > 0);
   const drive = lanes.length ? Math.min(...lanes) - 2.2 : null;
   for (const st of stops) st.stop = st.dur && drive != null && st.dur - drive < 15 ? Math.max(1.8, st.dur - drive) : null;   // longer: a red flag or a repair
   const quick = Math.min(...stops.map(s => s.stop || Infinity)), who = stops.find(s => s.stop === quick);
@@ -1577,7 +1587,7 @@ function markup(replay) {
     <div class="tcol">
       ${panel("p-tower", "timing", `<span>Timing <small id="part"></small> <small id="batN"></small> <small id="followHint">· tap a driver to follow</small></span><span class="hd-tools"><button class="btn small ghost lap-jump" id="lapJump" type="button">Lap times</button><button class="btn small ghost" id="colsBtn" type="button">Columns</button></span>`,
         `<div class="scroll"><table id="tower"></table></div>`)}
-      ${panel("p-laps", "laps", "Lap times", lapComparisonMarkup(replay))}
+      ${panel("p-laps", "laps", "Lap times", lapComparisonMarkup(replay, !safeReplay))}
       ${panel("p-pos", "more", `<span>Race positions</span><small>tap a driver to highlight</small>`, `<div class="chart" id="posChart"></div>`, "hidden")}
       ${panel("p-strat", "more", `<span>Tyre strategy</span><span class="legend2"><span><i style="background:#e10600"></i>Soft</span><span><i style="background:#eab308"></i>Medium</span><span><i style="background:#d1d5db"></i>Hard</span><span><i style="background:#16a34a"></i>Inter</span><span><i style="background:#2563eb"></i>Wet</span></span>`,
         `<div class="strat" id="strat"></div>`)}
@@ -1597,12 +1607,12 @@ function markup(replay) {
       ${panel("p-bests", "track", `<span id="sectorHeading">Fastest sectors</span>
         <select id="sectorDriver" class="pick" aria-label="Driver for sector times" disabled><option value="">All drivers</option></select>`,
         `<p class="sector-lap" id="sectorLap" hidden></p><div class="bests" id="bests"></div>`)}
-      ${panel("p-champ", "more", `<span>Live championship</span><span class="seg" id="champTabs"><button type="button" data-k="d" aria-pressed="true">Drivers</button><button type="button" data-k="t" aria-pressed="false">Teams</button></span>`,
+      ${safeReplay ? "" : panel("p-champ", "more", `<span>Live championship</span><span class="seg" id="champTabs"><button type="button" data-k="d" aria-pressed="true">Drivers</button><button type="button" data-k="t" aria-pressed="false">Teams</button></span>`,
         `<ol class="champ" id="champ"></ol>`)}
       ${panel("p-pits", "more", `<span>Pit stops</span><small id="pitBest"></small>`, `<ol class="pits" id="pits"></ol>`, "hidden")}
       ${panel("p-pen", "rc", `Penalties`, `<div id="pens"></div>`)}
       ${panel("p-rc", "rc", `<span>Race control</span>`, `<div class="chips" id="rcKinds"></div><ol class="feed" id="rc"></ol>`)}
-      ${replay ? A.panelsRight(panel) : ""}
+      ${replay ? A.panelsRight(panel, !safeReplay) : ""}
     </div>
   </div>
   ${replay ? `<div class="rbar" id="rbar" hidden>
@@ -1800,7 +1810,8 @@ function frame() {
   if (dirty) {
     dirty = false;
     renderHeader(); renderTower(); renderLaps(); renderBests(); renderRaceControl(); renderPenalties(); renderPositions(); renderStrategy(); renderPits(); renderFollow();
-    notifyRaceControl(); renderRadio(); renderChampionship(); renderSectors(); renderFlags();
+    notifyRaceControl(); renderRadio(); if (!safeReplay) renderChampionship();
+    renderSectors(); renderFlags();
     if (mode === "replay") { A.render(); renderRaceFlow(); }
   }
   else if (++tick % 8 === 0) renderRadio();   // "x min ago"
@@ -1818,9 +1829,10 @@ function settle() { unsettled.classList.remove("settling"); unsettled = null; }
 const timers = [];
 const offs = [];
 // put the timing screen in `el`: live, or a replay of session `replay` (an OpenF1 session key). Returns the clean-up function.
-export function mountTiming(el, { replay = null, app = null, openFlow = false } = {}) {
+export function mountTiming(el, { replay = null, app = null, openFlow = false, spoilerFree = false } = {}) {
   stop();
   APP = app;
+  safeReplay = !!replay && spoilerFree;
   S = {}; live.clear(); lapLog.length = 0; for (const k in pitLog) delete pitLog[k];
   Object.assign(R, { t: 0, start: 0, end: 0, playing: false, data: null, last: 0, dirty: false });
   towerRows = {}; towerHead = ""; radioSeen = null; rcSeen = null; radioKey = ""; radioWho = ""; playingSrc = null;
@@ -1842,7 +1854,8 @@ export function mountTiming(el, { replay = null, app = null, openFlow = false } 
   lapComparison = mountLapComparison($("p-laps"));
   raceFlow = replay ? mountRaceFlow($("p-flow"), {
     step(at) { R.playing = false; setQuickFlow(false); seekTo(at); },
-    highlight: setFollow
+    highlight: setFollow,
+    showTotal: !safeReplay
   }) : null;
   tvSync = replay ? null : createTvSync(store.get("f1.tvDelay", 0));
   latestLap = lapCrossedAt = null;
@@ -1851,8 +1864,10 @@ export function mountTiming(el, { replay = null, app = null, openFlow = false } 
   setSub(store.get("f1.sub", "timing"));
   timers.push(setInterval(frame, 250));
   rafId = requestAnimationFrame(animateCars);
-  loadSchedule(); timers.push(setInterval(loadSchedule, 3 * 3600000));
-  loadStandings(); timers.push(setInterval(loadStandings, 15 * 60000));
+  if (!safeReplay) {
+    loadSchedule(); timers.push(setInterval(loadSchedule, 3 * 3600000));
+    loadStandings(); timers.push(setInterval(loadStandings, 15 * 60000));
+  }
   if (!replay) timers.push(setInterval(updateRain, 15 * 60000));
   const mq = matchMedia("(max-width: 900px)"), refit = () => { if (circuit) { drawCircuit(); dirty = true; } };
   mq.addEventListener("change", refit); offs.push(() => mq.removeEventListener("change", refit));

@@ -13,9 +13,9 @@ const iso = t => new Date(t).toISOString();
 // ---------- the panels' places on the timing screen ----------
 export const panelsLeft = panel =>
   panel("p-fast", "analysis", `<span>Fastest laps <small>so far</small></span>`, `<ol class="fastlaps" id="fastLaps"></ol>`);
-export const panelsRight = panel =>
-  panel("p-dom", "analysis", `<span>Track dominance</span><small>fastest laps of the session</small>`,
-    `<div class="chips" id="domPick"></div><div class="domwrap"><svg id="domMap" viewBox="0 0 400 300" role="img" aria-label="Which driver was quickest on each part of the track"></svg></div><div class="domkey" id="domKey"></div>`)
+export const panelsRight = (panel, dominance = true) =>
+  (dominance ? panel("p-dom", "analysis", `<span>Track dominance</span><small>fastest laps of the session</small>`,
+    `<div class="chips" id="domPick"></div><div class="domwrap"><svg id="domMap" viewBox="0 0 400 300" role="img" aria-label="Which driver was quickest on each part of the track"></svg></div><div class="domkey" id="domKey"></div>`) : "")
   + panel("p-ot", "analysis", `<span>Overtakes <small id="otN"></small></span>`,
     `<ol class="otlist" id="otList"></ol>`);
 export const followExtra = () => `<div class="tele" id="tele" hidden>
@@ -36,21 +36,23 @@ export function start(data) {
     ots = list.map(o => ({ at: Date.parse(o.date), a: String(o.overtaking_driver_number), b: String(o.overtaken_driver_number), pos: o.position }))
       .filter(o => o.at && !inPit(o.a, o.at) && !inPit(o.b, o.at)).sort((x, y) => x.at - y.at);
     otKey = ""; render();
-  }).catch(() => { ots = null; render(); });
-  // dominance: by default the three quickest laps of the session
-  const best = Object.entries(D.byDriver).map(([n, laps]) => [n, fastestLap(laps)]).filter(([, l]) => l).sort((a, b) => a[1].dur - b[1].dur);
-  dom.pick = best.slice(0, 3).map(([n]) => n);
-  dom.order = best.map(([n]) => n);
-  // load the dominance map once its panel is on screen (it takes a few requests)
-  seen = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { seen.disconnect(); seen = null; loadDominance(); } });
-  const p = $("p-dom"); if (p) seen.observe(p);
+  }).catch(() => { if (alive && D === data) { ots = null; render(); } });
+  const dominance = $("p-dom");
+  if (dominance) {
+    const best = Object.entries(D.byDriver).map(([n, laps]) => [n, fastestLap(laps)]).filter(([, l]) => l).sort((a, b) => a[1].dur - b[1].dur);
+    dom.pick = best.slice(0, 3).map(([n]) => n);
+    dom.order = best.map(([n]) => n);
+    // load the dominance map once its panel is on screen (it takes a few requests)
+    seen = new IntersectionObserver(es => { if (seen && es.some(e => e.isIntersecting)) { seen.disconnect(); seen = null; loadDominance(); } });
+    seen.observe(dominance);
+    $("domPick").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      const n = b.dataset.n, has = dom.pick.includes(n);
+      dom.pick = has ? dom.pick.filter(x => x !== n) : [...dom.pick, n].slice(-3);   // up to three at once
+      loadDominance();
+    });
+  }
   if (!race) { const ot = $("p-ot"); if (ot) ot.hidden = true; }
-  $("domPick").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    const n = b.dataset.n, has = dom.pick.includes(n);
-    dom.pick = has ? dom.pick.filter(x => x !== n) : [...dom.pick, n].slice(-3);   // up to three at once
-    loadDominance();
-  });
   $("otList").addEventListener("click", e => { const li = e.target.closest("li[data-at]"); if (li) seekTo(+li.dataset.at - 6000); });
   $("fastLaps").addEventListener("click", e => { const li = e.target.closest("li[data-n]"); if (li) setFollow(li.dataset.n); });
 }
@@ -87,7 +89,7 @@ function renderOvertakes() {
   $("otN").textContent = so.length ? `· ${so.length}` : "";
   el.innerHTML = so.length ? so.slice().reverse().slice(0, 120).map(o => `<li data-at="${o.at}"><span class="lap">Lap ${Math.max(1, lapAt(o.at))}</span>
       <span class="who">${tag(o.a)}<span class="arrow">passes</span>${tag(o.b)}</span><span class="pos">P${o.pos}</span></li>`).join("")
-    : `<li class="empty">${ots.length ? "No overtakes yet" : "No overtakes in this session"}</li>`;
+    : `<li class="empty">${!$("p-dom") || ots.length ? "No overtakes yet" : "No overtakes in this session"}</li>`;
 }
 // ---------- track dominance ----------
 async function loadDominance() {

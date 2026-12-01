@@ -43,10 +43,15 @@
   (function () {
     var v = "";   // this release (the publish writes it, tools/stamp.mjs), so these preloads are the addresses the page asks for
     var q = new URLSearchParams(location.search), h = location.hash, timing = ["timing.js", "livepos.js", "tv-sync.js", "lap-timing.js", "lap-comparison.js", "analysis.js", "geomap.js"], files = [];
-    if (/^#\/replay\/\d+$/.test(h) || (!h && q.get("replay"))) files = ["views/replay.js"].concat(timing);
+    var mode; try { mode = JSON.parse(localStorage.getItem("f1.viewingMode")); } catch (e) {}
+    if (mode !== "full" && mode !== "spoiler-free") return;
+    var replay = /^#\/replay(?:\/\d+(?:\/flow)?)?$/.test(h) || (!h && q.get("replay"));
+    if (mode === "spoiler-free" && !replay) return;
+    if (replay) files = ["views/replay.js"].concat(timing);
     else if (/^#\/result\/\d+$/.test(h) || (!h && q.get("result"))) files = ["views/result.js", "views/weekend.js", "calendar-ui.js"];
     else if (/^#\/live$/.test(h) || (!h && q.has("live"))) files = ["views/live.js"].concat(timing);
     else if (/^#\/calendar\/\d{4}\/\d+/.test(h)) files = ["views/weekend.js", "calendar-ui.js"];
+    else if (!h || h === "#/") files = ["views/home.js", "news.js"];
     files.forEach(function (f) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = "js/" + f + (v ? "?v=" + v : ""); document.head.appendChild(l); });
     // and the page's own stylesheet, at full speed rather than the low priority the page styles below get (only a head start:
     // their data-pages decide which page uses which)
@@ -70,8 +75,6 @@
 <link rel="modulepreload" href="js/final.js">
 <link rel="modulepreload" href="js/cutout.js">
 <link rel="modulepreload" href="js/season.js">
-<link rel="modulepreload" href="js/news.js">
-<link rel="modulepreload" href="js/views/home.js">
 <script type="module" src="js/main.js"></script>
 </head>
 <body>

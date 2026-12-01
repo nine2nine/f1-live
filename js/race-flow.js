@@ -62,7 +62,7 @@ export const raceFlowMarkup = `
   </div>
   <div id="flowChart"></div>`;
 
-export function mountRaceFlow(el, { step, highlight }) {
+export function mountRaceFlow(el, { step, highlight, showTotal = true }) {
   const chart = el.querySelector("#flowChart"), pick = el.querySelector("#flowDriver");
   const prev = el.querySelector("#flowPrev"), next = el.querySelector("#flowNext");
   let model, index = 0, key = "";
@@ -83,7 +83,7 @@ export function mountRaceFlow(el, { step, highlight }) {
     }
     index = Math.max(0, model.stops.findLastIndex(s => s.at <= at));
     const { lap } = model.stops[index];
-    el.querySelector("#flowLap").textContent = lap ? `Lap ${lap}/${model.lapLimit}` : "Grid";
+    el.querySelector("#flowLap").textContent = lap ? "Lap " + lap + (showTotal ? "/" + model.lapLimit : "") : "Grid";
     prev.disabled = index === 0 || pick.disabled;
     next.disabled = index === model.stops.length - 1 || pick.disabled;
     pick.value = model.field.has(selected) ? selected : "";
@@ -91,13 +91,14 @@ export function mountRaceFlow(el, { step, highlight }) {
     if (key === frame) return;
     key = frame;
     const focused = chart.contains(document.activeElement) ? document.activeElement.dataset.driver : null;
-    chart.innerHTML = pick.disabled ? '<p class="note-line">Lap-by-lap positions are unavailable for this session.</p>' : draw(model, index, pick.value);
+    const span = showTotal ? Math.min(HISTORY, model.stops.at(-1).lap) : HISTORY;
+    chart.innerHTML = pick.disabled ? '<p class="note-line">Lap-by-lap positions are unavailable for this session.</p>' : draw(model, index, pick.value, span);
     if (focused) [...chart.querySelectorAll("button")].find(b => b.dataset.driver === focused)?.focus({ preventScroll: true });
   };
 }
 
-function draw({ field, stops }, index, selected) {
-  const stop = stops[index], span = Math.min(HISTORY, stops.at(-1).lap);
+function draw({ field, stops }, index, selected, span) {
+  const stop = stops[index];
   const first = Math.max(0, stop.lap - span);
   const visible = stops.slice(Math.max(0, index - span), index + 1).filter(s => s.lap >= first);
   const width = 1000, height = field.size * ROW, rowLines = Array.from({ length: field.size }, (_, i) => i + 1);
