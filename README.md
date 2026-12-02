@@ -106,3 +106,5 @@ To install on a phone, open the HTTPS site in Safari on iPhone and choose **Shar
 ## Licence
 
 The code is under the [MIT licence](LICENSE). It doesn't cover what the site shows from elsewhere: Formula 1's pictures, logos and timing data, the publishers' headlines and the other sources above belong to their owners, and Titillium Web is under the SIL Open Font License (`fonts/OFL.txt`).
+
+The ride cameras use [Formula F226](https://sketchfab.com/3d-models/formula-f226-a4dd03155ab64a6a9b7c677af189c1a1) by CarlosCG31, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [Interactive F1 export](https://github.com/BadCodesGG/interactive-f1/tree/471c64e8ff71f3b8865d4bc27a333e37e1cb183b) grouped the parts, replaced the textures, and compressed the model. F1 Live reoriented and simplified the mesh in Blender, adjusted the materials and cockpit camera, and added a helmet, tyre compound markings, and race number surfaces. The attribution is included in the [editable Blender file](models/formula-car.blend) and the web model.

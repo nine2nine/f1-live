@@ -8,13 +8,14 @@ import { esc, ink } from "./util.js";
 const LIB = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.17.0/dist/";   // (from v6 an ES module only: cdnjs no longer has it)
 const SHAPES = "https://cdn.jsdelivr.net/gh/bacinger/f1-circuits@8094e957b8d6aa8b9f4510c93968556cccd30e02/f1-circuits.geojson";
 const STYLE = theme => `https://tiles.openfreemap.org/styles/${theme === "light" ? "positron" : "dark"}`;
+const CAR_CREDIT = '<a href="https://sketchfab.com/3d-models/formula-f226-a4dd03155ab64a6a9b7c677af189c1a1" target="_blank" rel="noopener noreferrer">Formula F226 by CarlosCG31</a> (adapted, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>)';
 const SECTOR_COLOURS = ["#ff3b5c", "#3b9eff", "#ffd60a"];
 // the camera views that ride with a car (the one you follow, else the leader): where the camera is and what it looks at,
 // in metres along the car's way (fwd) and to its left, and its height
 const RIDES = {
   heli: { from: [-42, -14, 36], to: [22, 0, 0] },               // a helicopter high above and behind
   road: { from: [-7, 0, 3.2], to: [6, 0, 0], fov: 42 },         // above and behind, looking down on the car (a chase camera)
-  driver: { from: [-.485, 0, .883], to: [10, 0, -.28], fov: 64 } // near eye level, with the steering wheel and halo in view
+  driver: { from: [-.11, 0, .873], to: [10, 0, -.25], fov: 64 } // near eye level, with the steering wheel and halo in view
 };
 const FOV = 36.87;   // MapLibre's own (vertical, in degrees)
 
@@ -89,7 +90,7 @@ const fc = features => ({ type: "FeatureCollection", features });
 // el: an empty box. Returns { setTrack, setPit, setFlags, setBattles, setZones, moveCar, dropCar, setLook, view, theme, resize, destroy }
 export async function createMap(el, { theme, onCar }) {
   const ml = await loadLib();
-  const map = new ml.Map({ container: el, style: STYLE(theme), attributionControl: { compact: true }, dragRotate: true, pitchWithRotate: true,
+  const map = new ml.Map({ container: el, style: STYLE(theme), attributionControl: { compact: true, customAttribution: CAR_CREDIT }, dragRotate: true, pitchWithRotate: true,
                            maxPitch: 85, maxZoom: 24, fadeDuration: 0, cooperativeGestures: false });
   map.touchZoomRotate.enableRotation();
   el._map = map;   // handy from the browser console
