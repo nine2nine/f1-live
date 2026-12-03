@@ -109,4 +109,20 @@ The code is under the [MIT licence](LICENSE). It doesn't cover what the site sho
 
 The ride cameras use [Formula F226](https://sketchfab.com/3d-models/formula-f226-a4dd03155ab64a6a9b7c677af189c1a1) by CarlosCG31, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [Interactive F1 export](https://github.com/BadCodesGG/interactive-f1/tree/471c64e8ff71f3b8865d4bc27a333e37e1cb183b) grouped the parts, replaced the textures, and compressed the model. F1 Live reoriented and simplified the mesh in Blender, adjusted the materials and cockpit camera, and added a helmet, tyre compound markings, and race number surfaces. The attribution is included in the [editable Blender file](models/formula-car.blend) and the web model.
 
-The bodywork, halo, mirror housings, and nose tip take their paint from the driver's team. The 2026 palettes are based on the [standard 2026 launch liveries](https://www.formula1.com/en/latest/article/poll-vote-for-your-favourite-2026-f1-livery.3djb06tTuPzpKd1Jo4DG5w). Other seasons use the team colour from the session feed.
+The Driver view uses a seated camera, carbon-fibre steering wheel, physical controls, padded cockpit rim and mirror glass modelled in Blender. Its LCD shows the session lap, the driver's code and their current tyre compound from timing data. An OpenAI-generated cockpit image guided the model alongside the [Formula 1 Driver's Eye at Monaco](https://www.formula1.com/en/video/drivers-eye-view-a-lap-of-monaco-through-the-eyes-of-pierre-gasly.6060943807001), [2026 Australian race-start onboards](https://www.formula1.com/en/video/2026-australian-grand-prix-best-race-start-onboards.1859182416616544874), [Piastri's 2026 Suzuka onboard](https://www.formula1.com/en/latest/article/watch-ride-onboard-with-piastri-as-mclaren-driver-sets-the-pace-on-friday-in.5eJgvyRJUd2QgYg1aYp4xE), and [Mercedes' steering wheel reference](https://www.mercedesamgf1.com/news/how-does-an-f1-steering-wheel-work).
+
+The model uses shared cockpit geometry. The 2026 teams have individual paint around the bodywork, halo, mirrors, nose and cockpit, based on these Formula 1 livery references. Other seasons use the team colour from the session feed.
+
+| Team | 2026 references |
+| --- | --- |
+| Alpine | [A526 gallery](https://www.formula1.com/en/latest/article/gallery-see-all-the-angles-of-alpines-2026-f1-car.29Ovl5O6FJcTNQgwE4Fuwx) |
+| Aston Martin | [AMR26 gallery](https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-aston-martins-2026-livery.33hwCL69EtT4X6xpBUTkBA) |
+| Audi | [R26 launch](https://www.formula1.com/en/latest/article/first-look-audi-reveal-their-new-car-for-2026-f1-season.5g0jakpo0CQwnqoFDjhsAG) |
+| Cadillac | [Cadillac livery gallery](https://www.formula1.com/en/latest/article/gallery-see-all-the-angles-of-cadillacs-2026-livery.7oVj9gp6OSXescXdqEQVCt) |
+| Ferrari | [SF-26 gallery](https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-ferraris-2026-f1-car.7HdOPtJJwN5VHJ8XAWVtuS) |
+| Haas | [VF-26 launch](https://www.formula1.com/en/latest/article/first-look-haas-show-off-their-new-livery-for-2026-f1-season.5h7RFMnGXxpcmIVY3D56Xi) |
+| McLaren | [MCL40 launch](https://www.formula1.com/en/latest/article/first-look-mclaren-unveil-new-livery-for-2026-season.2kEsCDmaFP6o3GJlAe7jBZ) |
+| Mercedes | [W17 gallery](https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-mercedes-new-livery-for-2026.70sm6Znl139u64MesOt5Vf) |
+| Racing Bulls | [2026 livery launch](https://www.formula1.com/en/latest/article/first-look-racing-bulls-showcase-2026-livery-at-launch-event-in-detroit.ObKtbPEmmdtrnfMHw34pd) |
+| Red Bull | [RB22 gallery](https://www.formula1.com/en/latest/article/gallery-red-bull-release-rb22-images-ahead-of-barcelona-shakedown-week.71dMxUc0hX6LVsz3G56sV7) |
+| Williams | [FW48 gallery](https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-williams-new-livery-for-their-2026-f1-car.5I6ZzmDjZPrMpl9UByTQAV) · [Las Vegas chrome livery](https://www.formula1.com/en/latest/article/williams-unveil-special-one-off-livery-for-las-vegas-grand-prix.01klQqq0PYu7wjugCtr98K) |
