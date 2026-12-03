@@ -200,6 +200,9 @@ small.u { color: var(--dim); font-size: 10px; }
 .riding .gdot, .riding .gstem { display: none; }
 .riding .gtag { transform: scale(.8); transform-origin: bottom center; }
 .riding.road .gcar.camcar, .riding.driver .gcar.camcar { visibility: hidden; }
+/* the onboard: a broadcast lens's darker corners over the picture (under the mini-map and controls) */
+.gmap.riding.driver::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 80% 75% at 50% 42%, transparent 58%, rgba(0, 0, 0, .38) 100%); }
 .maplibregl-ctrl-attrib { font-size: 10px; }
 .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { opacity: .55; transform: scale(.85); transform-origin: bottom right; }   /* folded: a small ⓘ */
 @media (max-width: 1099px) { .gmap { height: clamp(340px, 60vh, 640px); } }
