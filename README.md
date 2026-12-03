@@ -113,6 +113,8 @@ The Driver view uses a seated camera, carbon-fibre steering wheel, physical cont
 
 The model uses shared cockpit geometry. The 2026 teams have individual paint around the bodywork, halo, mirrors, nose and cockpit, based on these Formula 1 livery references. Other seasons use the team colour from the session feed.
 
+The steering wheel follows bends in the reconstructed driving line. Its angle is estimated from the shape of the track or pit lane because the timing feed provides position and lap data.
+
 | Team | 2026 references |
 | --- | --- |
 | Alpine | [A526 gallery](https://www.formula1.com/en/latest/article/gallery-see-all-the-angles-of-alpines-2026-f1-car.29Ovl5O6FJcTNQgwE4Fuwx) |
