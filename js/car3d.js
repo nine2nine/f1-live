@@ -7,11 +7,11 @@ const THREE = "https://cdn.jsdelivr.net/npm/three@0.187.0/+esm";
 const ROOM = "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js/+esm";   // (imports the same three)
 
 const GLTF = "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js/+esm";
-const WHEEL_DETAIL = new Set(["wheelControls", "wheelHardware"]);
-const WHEEL_PARTS = new Set(["wheelCarbon", "wheelGrip", "screen", ...WHEEL_DETAIL]);
+export const WHEEL_DETAIL = new Set(["wheelControls", "wheelHardware"]);
+export const WHEEL_PARTS = new Set(["wheelCarbon", "wheelGrip", "screen", ...WHEEL_DETAIL]);
 
 // Paint masks in model metres. The long axis points towards the nose and width is measured from its centreline.
-const COCKPIT_TRIM = {
+export const COCKPIT_TRIM = {
   shoulders: "smoothstep(.19, .25, side) * smoothstep(-1.1, -.65, x) * (1.0 - smoothstep(1.23, 1.50, x))",
   stripe: "(1.0 - smoothstep(.007, .014, abs(side - mix(.21, .112, smoothstep(.6, 2.55, x))))) * smoothstep(.24, .53, x) * (1.0 - smoothstep(2.45, 2.63, x)) * smoothstep(.40, .47, y)",
   collar: "(1.0 - smoothstep(.034, .068, abs(side - .21))) * smoothstep(-.30, -.21, x) * (1.0 - smoothstep(.49, .62, x)) * smoothstep(.54, .60, y)",
@@ -20,7 +20,7 @@ const COCKPIT_TRIM = {
 };
 let model;
 
-function loadModel() {
+export function loadModel() {
   return model ||= (async () => {
     const { GLTFLoader } = await import(GLTF);
     const asset = new URL("../models/formula-car.glb", import.meta.url);
@@ -228,7 +228,7 @@ export async function carLayer(ml) {
 }
 
 // The display uses the session lap and the selected driver's stint, which are already in the tracker.
-function driverDisplay(T) {
+export function driverDisplay(T) {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 144;
