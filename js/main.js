@@ -20,6 +20,7 @@ const ROUTES = [
   [/^\/battle(?:\/(\d+)(?:\/(\d+)\/(\d+))?)?$/, "battle"],
   [/^\/news$/, "news"],
   [/^\/game$/, "game"],
+  [/^\/game\/guide$/, "car-guide"],
   [/^\/settings$/, "settings"]
 ];
 // bottom tabs on a phone; the side menu on a computer has these plus the rest
@@ -82,7 +83,7 @@ function renderViewingChoice(view) {
   </section>`;
   for (const button of $$("[data-mode]", view)) button.addEventListener("click", () => {
     const next = button.dataset.mode;
-    const safeLink = /^#\/(?:replay(?:\/\d+(?:\/flow)?)?|game)$/.test(location.hash);
+    const safeLink = /^#\/(?:replay(?:\/\d+(?:\/flow)?)?|game(?:\/guide)?)$/.test(location.hash);
     setViewingMode(next, next === "spoiler-free" && !safeLink ? "#/replay" : location.hash);
   });
   $("#viewing-title", view).focus({ preventScroll: true });
@@ -107,7 +108,7 @@ async function route() {
   const path = location.hash.replace(/^#/, "") || "/";
   let name = "home", params = [];
   for (const [re, n] of ROUTES) { const m = re.exec(path); if (m) { name = n; params = m.slice(1); break; } }
-  if (viewingMode === "spoiler-free" && !["replay", "settings", "game"].includes(name)) {
+  if (viewingMode === "spoiler-free" && !["replay", "settings", "game", "car-guide"].includes(name)) {
     history.replaceState(null, "", location.pathname + keep + "#/replay");
     name = "replay"; params = [];
   }

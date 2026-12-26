@@ -36,6 +36,7 @@ export default {
         ${sprintCars.map(team => `<option value="${team.id}" ${car.id === team.id ? "selected" : ""}>${team.name}</option>`).join("")}
       </select></label></header>
       <img class="sprint-portrait" src="game/cars/${car.id}.webp" alt="2026 ${car.name} car, front three-quarter view" width="960" height="540">
+      <a class="sprint-guide-link" href="#/game/guide">Explore the 3D car guide <span aria-hidden="true">→</span></a>
       <div class="sprint-pits"><fieldset><legend>Choose a circuit</legend><div class="sprint-tracks">
       ${circuits.map((c,i) => `<label><input type="radio" name="sprint-track" value="${esc(c.id)}" ${c.id === selected.id ? "checked" : ""}>
         <span><canvas width="230" height="100" data-index="${i}" aria-hidden="true"></canvas><b>${esc(c.name)}</b><small>${esc(c.country)} · ${(c.length/1000).toFixed(2)} km</small></span></label>`).join("")}

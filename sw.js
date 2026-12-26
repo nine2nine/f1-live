@@ -6,6 +6,7 @@ const VERSION = "dev";   // the publish job writes the commit here, so every rel
 const CACHE = "f1live-" + VERSION;
 const SHELL = [
   "css/game.css", "js/views/game.js", "js/sprint-cars.js",
+  "css/car-guide.css", "js/views/car-guide.js",
   "./", "manifest.webmanifest", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png",
   "fonts/titillium-web-600-latin.woff2", "fonts/titillium-web-700-latin.woff2", "fonts/titillium-web-900-latin.woff2",
   "fonts/orbitron-latin.woff2", "fonts/share-tech-mono-latin.woff2",
