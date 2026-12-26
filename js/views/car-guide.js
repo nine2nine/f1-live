@@ -5,9 +5,9 @@ const systems = [
   {
     name: "Whole car", group: "Overview", title: "Choose a component",
     text: "Start at the nose and work towards the tail. Select a marker on the car, or use the component menu to bring a system into view.",
-    note: "This illustrative model locates the parts. Teams develop their own shapes and internal layouts.",
-    target: "0.22m 0.45m 0m", orbit: "26deg 69deg 79%",
-    sources: [["FIA · 2026 technical regulations, issue 21", rules]]
+    note: "The exterior takes its proportions and silver, black and teal finish from 2026 references, including the Mercedes W17. Internal layouts vary by team.",
+    target: "0.22m 0.45m 0m", orbit: "28deg 74deg 79%",
+    sources: [["Mercedes-AMG F1 · W17 reference", "https://www.mercedesamgf1.com/news/mercedes-amg-f1-2026-challenger-w17-revealed"], ["FIA · 2026 technical regulations, issue 21", rules]]
   },
   {
     name: "Front wing", group: "Aerodynamics", title: "Grip starts at the nose",
@@ -20,7 +20,7 @@ const systems = [
     name: "Brakes", group: "Braking", title: "One disc inside each wheel", brake: true,
     text: "A caliper squeezes pads against the rotating disc. Friction converts some of the car’s kinetic energy into heat.",
     note: "The marker locates the front brake inside the wheel. At the rear axle, the hybrid system can also recover energy as the car slows.",
-    point: "1.69m 0.37m 0.86m", normal: "0 0 1", orbit: "15deg 76deg 2.7m",
+    point: "1.70m 0.35m 0.86m", normal: "0 0 1", orbit: "15deg 76deg 2.7m",
     sources: [["FIA · Brake discs and pads, C11.3", rules + "#page=117"], ["Brembo · 2026 brake materials", "https://www.brembo.com/en/motorsport/formula1/f1-rules-2026"], ["FIA · Hybrid energy recovery", "https://www.fia.com/sites/default/files/media_kit_2026_gb_03.06_1.pdf#page=44"]]
   },
   {
@@ -169,13 +169,6 @@ export default {
       status.hidden = true;
       viewer.classList.add("ready");
       el.querySelector(".lab-gesture").hidden = false;
-      // Use a neutral exhibit finish to distinguish bodywork from the exposed carbon.
-      for (const mat of viewer.model.materials) {
-        if (["team", "halo", "mirrors", "nose"].includes(mat.name)) {
-          mat.pbrMetallicRoughness.setBaseColorFactor(mat.name === "team" ? "#a4b3b9" : "#168c88");
-          mat.pbrMetallicRoughness.setRoughnessFactor(0.38);
-        }
-      }
     });
     select.onchange = () => show(Number(select.value));
     prev.onclick = () => show(selected - 1);

@@ -427,7 +427,7 @@ export function buildWorld(T, tx, path, { name = "", pit = null, quality = 1 } =
 }
 
 // ---------- the cars: the Blender model with its wheels split off, so the body rides on them ----------
-const UNSPRUNG = new Set(["tyre", "rim", "ring"]);
+const UNSPRUNG = new Set(["tyre", "rim", "ring", "brakeHardware"]);
 function carKit(T, model, tx) {
   const { geometries, materials, steering } = model;
   // each wheel part split into front left, front right and the rears, the fronts about their own hubs
@@ -521,7 +521,10 @@ function carKit(T, model, tx) {
     const livery = cockpitPaint(d);
     for (const m of c.parts) {
       const k = m.userData.k, colour = { team: livery.team, halo: livery.halo, mirrors: livery.mirrors, nose: livery.nose, helmet: livery.team }[k];
-      if (colour) m.material = paint(colour, k === "team" ? livery.trim : undefined, livery.chrome);
+      if (colour) {
+        const modelPaint = livery.useModelPaint && materials[k]?.map;
+        m.material = modelPaint ? materials[k] : paint(colour, k === "team" ? livery.trim : undefined, livery.chrome);
+      }
       if (k === "ring") m.material = ring(d.tyre);
       if (k === "number") m.material = number(d.num, ink(livery.team));
     }

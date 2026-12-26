@@ -4,7 +4,7 @@ import { hex, slug } from "./util.js";
 // https://www.formula1.com/en/latest/article/poll-vote-for-your-favourite-2026-f1-livery.3djb06tTuPzpKd1Jo4DG5w
 const GRID_2026 = [
   [/mclaren/,                   { team: "#ff8000", halo: "#1c1d21", mirrors: "#ff8000", nose: "#ff8000", trim: ["shoulders", "#182432"] }],
-  [/mercedes/,                  { team: "#343b42", halo: "#171b20", mirrors: "#00a99b", nose: "#929da5", trim: ["stripe", "#00a99b"] }],
+  [/mercedes/,                  { team: "#343b42", halo: "#171b20", mirrors: "#00a99b", nose: "#929da5", trim: ["stripe", "#00a99b"], useModelPaint: true }],
   [/ferrari/,                   { team: "#df071c", halo: "#1b1a1d", mirrors: "#e40920", nose: "#df071c", trim: ["collar", "#e9e4dd"] }],
   [/racingbulls|visacashapp|^vcarb$|^rb$/, { team: "#f0f0ec", halo: "#f0f0ec", mirrors: "#172955", nose: "#ffca16" }],
   [/redbull/,                   { team: "#151e5a", halo: "#172660", mirrors: "#172660", nose: "#ffc416" }],

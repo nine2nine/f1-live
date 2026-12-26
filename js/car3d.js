@@ -158,7 +158,10 @@ export async function carLayer(ml) {
       for (const m of c.g.children) {
         const part = m.userData.k;
         const colour = livery[part === "spine" ? "team" : part];
-        if (colour) m.material = paint(colour, part === "team" && authored ? livery.trim : undefined, livery.chrome);
+        if (colour) {
+          const modelPaint = livery.useModelPaint && authored?.materials[part]?.map;
+          m.material = modelPaint ? authored.materials[part] : paint(colour, part === "team" && authored ? livery.trim : undefined, livery.chrome);
+        }
         if (part === "ring") m.material = ring(d.tyre);
       }
       for (const p of c.plates) p.material = number(d.num, ink(livery.team));

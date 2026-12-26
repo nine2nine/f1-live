@@ -53,6 +53,10 @@ func _ready() -> void:
 		car.add_child(body)
 		var livery: Dictionary = liveries[i] if i < liveries.size() else {}
 		for part in body.find_children("*", "MeshInstance3D", true, false):
+			if livery.get("useModelPaint", false):
+				continue
+			if part.name == "number":
+				part.visible = false
 			if part.name in ["team","nose","halo","mirrors"] or (livery.is_empty() and part.name == "helmet"):
 				var paint := StandardMaterial3D.new()
 				paint.albedo_color = Color(livery.get(String(part.name), COLOURS[i]))
