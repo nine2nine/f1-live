@@ -19,19 +19,21 @@ const ROUTES = [
   [/^\/result\/(\d+)$/, "result"],
   [/^\/battle(?:\/(\d+)(?:\/(\d+)\/(\d+))?)?$/, "battle"],
   [/^\/news$/, "news"],
+  [/^\/game$/, "game"],
   [/^\/settings$/, "settings"]
 ];
 // bottom tabs on a phone; the side menu on a computer has these plus the rest
 const TABS = [["home", "#/", "Home"], ["live", "#/live", "Live"], ["calendar", "#/calendar", "Calendar"], ["standings", "#/standings", "Standings"], ["battle", "#/battle", "Lap battle"]];
 const MORE = [["news", "#/news", "News"], ["settings", "#/settings", "Settings"]];
-const REPLAY_TABS = [["replay", "#/replay", "Replay"], MORE[1]];
+const GAME = ["game", "#/game", "Race game"];
+const REPLAY_TABS = [["replay", "#/replay", "Replay"], GAME, MORE[1]];
 const savedMode = store.get("f1.viewingMode");
 let viewingMode = savedMode === "full" || savedMode === "spoiler-free" ? savedMode : "choose";
 
 const link = ([id, href, label]) => `<a href="${href}" data-tab="${id}">${ICONS[id]}<span>${label}</span></a>`;
 function renderNavigation() {
   document.documentElement.dataset.viewing = viewingMode;
-  const tabs = viewingMode === "full" ? TABS : REPLAY_TABS;
+  const tabs = viewingMode === "full" ? [...TABS, GAME] : REPLAY_TABS;
   $("#tabbar").innerHTML = tabs.map(([id, href, label]) => link([id, href, id === "battle" ? "Battle" : label])).join("");
   $("#railLinks").innerHTML = tabs.map(link).join("") + (viewingMode === "full" ? "<hr>" + MORE.map(link).join("") : "");
   $(".rail .brand").href = viewingMode === "full" ? "#/" : "#/replay";
@@ -80,8 +82,8 @@ function renderViewingChoice(view) {
   </section>`;
   for (const button of $$("[data-mode]", view)) button.addEventListener("click", () => {
     const next = button.dataset.mode;
-    const replayLink = /^#\/replay(?:\/\d+(?:\/flow)?)?$/.test(location.hash);
-    setViewingMode(next, next === "spoiler-free" && !replayLink ? "#/replay" : location.hash);
+    const safeLink = /^#\/(?:replay(?:\/\d+(?:\/flow)?)?|game)$/.test(location.hash);
+    setViewingMode(next, next === "spoiler-free" && !safeLink ? "#/replay" : location.hash);
   });
   $("#viewing-title", view).focus({ preventScroll: true });
 }
@@ -105,7 +107,7 @@ async function route() {
   const path = location.hash.replace(/^#/, "") || "/";
   let name = "home", params = [];
   for (const [re, n] of ROUTES) { const m = re.exec(path); if (m) { name = n; params = m.slice(1); break; } }
-  if (viewingMode === "spoiler-free" && name !== "replay" && name !== "settings") {
+  if (viewingMode === "spoiler-free" && !["replay", "settings", "game"].includes(name)) {
     history.replaceState(null, "", location.pathname + keep + "#/replay");
     name = "replay"; params = [];
   }
@@ -202,7 +204,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").then(reg => {
     reg.addEventListener("updatefound", () => {
       const w = reg.installing;
-      if (updating && w) w.addEventListener("statechange", () => { if (w.state === "activated" && !/^#\/(live|replay|battle)/.test(location.hash)) location.reload(); });
+      if (updating && w) w.addEventListener("statechange", () => { if (w.state === "activated" && !/^#\/(live|replay|battle|game)/.test(location.hash)) location.reload(); });
     });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
   }).catch(() => {});

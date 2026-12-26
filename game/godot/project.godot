@@ -1,0 +1,20 @@
+; Formula Sprint — single-threaded Web export.
+config_version=5
+
+[application]
+config/name="Formula Sprint"
+run/main_scene="res://race.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.044, 0.065, 0.076, 1)
+
+[display]
+window/size/viewport_width=900
+window/size/viewport_height=600
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false

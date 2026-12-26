@@ -37,9 +37,14 @@ In the same style as the [Alert Watch](https://github.com/IsaraApae/alert-watch)
 | **Replays** | Any session since 2023, rebuilt lap by lap, on the same timing screen, opened from a weekend's page, Home or Live. Plus analysis: fastest laps, overtakes, track dominance between drivers, and car telemetry (speed, gear, throttle, brake, RPM, DRS) for the driver you follow. A finished session's data is kept in the browser (its cache storage, the last 250 answers), so a replay opened again loads in under a second; Settings → clear saved data removes it. A session OpenF1 never recorded (Las Vegas 2026 FP1 has no laps or result there) says so: "No times for this session" on its weekend card, and a note above its replay's timing. |
 | **Lap battle** | Two drivers' laps raced against each other round the circuit at 60 fps, with speed, throttle, brake and the time gap, in the site's dark or light look. Save it as a video to share. |
 | **News** | Headlines from F1 publishers, linking to their articles. |
+| **Race game** | Formula Sprint runs a two-lap Godot race at Monza, Interlagos or Spielberg. Touch controls and keyboard steering are available in both viewing modes. |
 | **Settings** | Dark, light, device, or Cyberpunk appearance, 12- or 24-hour clock, your driver and team, alerts. The site also follows the device's reduce-motion setting: nothing shimmers, pulses or flashes (a yellow sector stays lit). |
 
 **Results after the race.** Jolpica can keep a race's result from before the stewards' post-race penalties for days (Mexico 2026: Hirakawa 13th with no points, officially 10th with 1). For this season's latest race, `js/final.js` puts what Jolpica says right from OpenF1's result: the race's positions and points, and the drivers' and teams' points, wins and order on Home, Standings and the driver and team pages. If OpenF1 can't be reached, Jolpica's figures are shown as they are. `?result=KEY` (the LINE cards' **Full result**) opens that session's weekend page with every driver, scrolled to it.
+
+## Building Formula Sprint
+
+The editable Godot 4.5.1 project is in `game/godot`. Run `./game/build.ps1 -Godot <path-to-Godot-console>` from PowerShell to import the shared car model and regenerate `game/web/race.pck`. Serve the repository over HTTP and open `#/game` to play. The committed web runtime comes from Godot’s single-threaded Web release template for that version. Circuit outlines are projected into local metres from the [F1 Circuits dataset](https://github.com/bacinger/f1-circuits/tree/fda4a2f74728fa033c81ba8d3b628966a4a095d2). The game credits link to the engine, model and circuit licences.
 
 ## Where the data comes from
 

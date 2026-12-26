@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Formula Sprint</title>
+<link rel="stylesheet" href="race.css">
+<script defer src="godot.js"></script>
+<script defer src="race.js"></script>
+</head>
+<body>
+<canvas id="screen" tabindex="0" aria-label="Circuit and chase camera"></canvas>
+<header class="hud" hidden>
+  <div><small>Position</small><b id="position">5 / 5</b></div>
+  <div><small>Lap</small><b id="lap">1 / 2</b></div>
+  <div class="clock"><small>Race time</small><b id="time">0:00.0</b></div>
+  <button id="pause" aria-label="Pause race">Ⅱ</button>
+</header>
+<div id="signal" role="status" hidden></div>
+<div id="speedBox" hidden><strong id="speed">0</strong> km/h <span id="grass" hidden>Off track</span></div>
+<div class="controls" hidden>
+  <div class="steering"><button data-drive="left" aria-label="Steer left">◀</button><button data-drive="right" aria-label="Steer right">▶</button></div>
+  <button class="brake" data-drive="brake">Brake</button>
+</div>
+<div id="overlay">
+  <section aria-labelledby="heading">
+    <small id="venue">Formula Sprint</small><h1 id="heading">Loading circuit</h1>
+    <progress id="progress" aria-label="Game download"></progress><p id="detail" role="status">Starting Godot…</p>
+    <button id="resume" hidden>Resume</button><button id="again" hidden>Race again</button>
+    <button id="leave">Back to circuits</button>
+  </section>
+</div>
+</body></html>
