@@ -1,8 +1,11 @@
-"use strict";
+import { sprintCar, sprintCars } from "../../js/sprint-cars.js";
+import { cockpitPaint } from "../../js/cockpit-paint.js";
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const venues = { monza: "Monza", interlagos: "Interlagos", spielberg: "Spielberg" };
 const track = Object.hasOwn(venues, params.get("track")) ? params.get("track") : "monza";
+const car = sprintCar(params.get("car"));
+const grid = [car, ...sprintCars.filter(team => team !== car)].slice(0, 5);
 const held = new Map();
 let phase = "loading";
 const format = seconds => Math.floor(seconds / 60) + ":" + (Math.floor(seconds * 10) % 600 / 10).toFixed(1).padStart(4, "0");
@@ -34,6 +37,7 @@ function finish(place, time, best) {
 }
 window.racePad = {
   track, steer: 0, brake: false, paused: false,
+  liveries: JSON.stringify(grid.map(team => cockpitPaint({ team: team.name, season: 2026 }))),
   update(next, count, lap, place, speed, time, best, grass) {
     if (phase === "loading") {
       $("overlay").hidden = true; $("progress").hidden = true;
@@ -48,7 +52,7 @@ window.racePad = {
     if (document.hidden && next !== "finish") pauseRace();
   }
 };
-$("venue").textContent = venues[track] + " · Formula Sprint";
+$("venue").textContent = venues[track] + " · " + car.name;
 $("pause").onclick = pauseRace;
 $("resume").onclick = () => { racePad.paused = false; $("overlay").hidden = true; $("screen").focus(); };
 $("again").onclick = () => location.reload();

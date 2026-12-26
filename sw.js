@@ -5,7 +5,7 @@
 const VERSION = "dev";   // the publish job writes the commit here, so every release gets a fresh cache
 const CACHE = "f1live-" + VERSION;
 const SHELL = [
-  "css/game.css", "js/views/game.js",
+  "css/game.css", "js/views/game.js", "js/sprint-cars.js",
   "./", "manifest.webmanifest", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png",
   "fonts/titillium-web-600-latin.woff2", "fonts/titillium-web-700-latin.woff2", "fonts/titillium-web-900-latin.woff2",
   "fonts/orbitron-latin.woff2", "fonts/share-tech-mono-latin.woff2",
@@ -37,7 +37,7 @@ self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
   if (req.mode === "navigate" || url.pathname.endsWith("/news.json")) e.respondWith(networkFirst(req, url));
-  else if (STATIC.test(url.pathname) || /\/game\/(?:web\/race\.pck|web\/godot\.wasm|godot\/circuits\.json|grid\.webp)$/.test(url.pathname)) e.respondWith(cacheFirst(req));
+  else if (STATIC.test(url.pathname) || /\/game\/(?:web\/race\.pck|web\/godot\.wasm|godot\/circuits\.json|cars\/[a-z]+\.webp|grid\.webp)$/.test(url.pathname)) e.respondWith(cacheFirst(req));
 });
 
 async function cacheFirst(req) {

@@ -39,6 +39,9 @@ func _ready() -> void:
 	var shade := ShaderMaterial.new()
 	shade.shader = shadow_shader
 	patch.material = shade
+	var liveries: Array = []
+	if bridge and bridge.liveries:
+		liveries = JSON.parse_string(bridge.liveries)
 	for i in COLOURS.size():
 		var car := Node3D.new()
 		var shadow := MeshInstance3D.new()
@@ -48,12 +51,13 @@ func _ready() -> void:
 		var body: Node3D = Car.instantiate()
 		body.rotate_y(PI / 2)
 		car.add_child(body)
-		var paint := StandardMaterial3D.new()
-		paint.albedo_color = Color(COLOURS[i])
-		paint.metallic = 0.26
-		paint.roughness = 0.37
+		var livery: Dictionary = liveries[i] if i < liveries.size() else {}
 		for part in body.find_children("*", "MeshInstance3D", true, false):
-			if part.name in ["team","nose","halo","helmet"]:
+			if part.name in ["team","nose","halo","mirrors"] or (livery.is_empty() and part.name == "helmet"):
+				var paint := StandardMaterial3D.new()
+				paint.albedo_color = Color(livery.get(String(part.name), COLOURS[i]))
+				paint.metallic = 0.26
+				paint.roughness = 0.37
 				part.material_override = paint
 		add_child(car)
 		cars.append(car)
